@@ -1,0 +1,35 @@
+{
+  "name": "resume-match",
+  "description": "Shows how well your resume matches the LinkedIn job you are viewing.",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@ai-sdk/gateway": "^4.0.161",
+    "ai": "^7.0.188",
+    "mammoth": "^1.13.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "jsdom": "^31.0.1",
+    "jszip": "^3.10.2",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}
