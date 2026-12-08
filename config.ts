@@ -42,7 +42,14 @@ export const AI_CONFIG = {
   /** Safety limit on requirements per job. */
   maxRequirements: 30,
   /** Bump when prompts or judging rules change: rebuilds profiles and clears remembered scores. */
-  rulesVersion: 3,
+  rulesVersion: 5,
+};
+
+export const SCORING_CONFIG = {
+  /** A job whose must-haves ask for more than this many years of experience cuts the score. */
+  maxYearsBeforePenalty: 5,
+  /** The score is multiplied by this when the penalty applies (0.5 = halved). */
+  yearsPenaltyFactor: 0.5,
 };
 
 /** Identifies the model + prompts/rules a profile or score was made with. */

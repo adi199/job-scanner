@@ -13,7 +13,10 @@ Keep: skills, tools, years of experience, education, certifications.
 Skip: soft fluff ("team player", "passionate"), benefits, salary, company information, application instructions.
 Merge duplicates ("React" and "React.js experience" are one requirement).
 Mark each requirement "must" (required, "you have", "minimum") or "nice" ("preferred", "bonus", "plus", "nice to have").
-Name each requirement in 1–5 words ("React", "5+ years frontend", "BSc Computer Science"). List at most ${max}, most important first.`;
+Name each requirement in 1–5 words ("React", "5+ years frontend", "BSc Computer Science"). List at most ${max}, most important first.
+Also answer about the job post:
+- requiredYears: the most years of experience any must-have requirement asks for (7 for "7+ years", 6 for "6–8 years"); null if no must-have mentions years.
+- noSponsorship: true if the post says it will not sponsor visas, or requires US citizenship, a green card or permanent residency; otherwise false.`;
 
 export const requirementsPrompt = (jobTitle: string, jobText: string) =>
   `Job title: ${jobTitle || 'unknown'}\nJob post:\n"""\n${jobText}\n"""`;
@@ -46,7 +49,10 @@ Then judge each requirement against the resume only, never against the job post:
 - missing: no evidence in the resume.
 For met and partial, "quote" must be words copied exactly from the resume text: the shortest phrase that proves it, 1–8 words (e.g. "React.js"). Never paraphrase.
 To prove years of experience, quote the date ranges, joining separate exact pieces with "…".
-For missing, "quote" is an empty string.`;
+For missing, "quote" is an empty string.
+Also answer about the job post:
+- requiredYears: the most years of experience any must-have requirement asks for (7 for "7+ years", 6 for "6–8 years"); null if no must-have mentions years.
+- noSponsorship: true if the post says it will not sponsor visas, or requires US citizenship, a green card or permanent residency; otherwise false.`;
 
 export const combinedPrompt = (resumeText: string, profile: ResumeProfile, jobTitle: string, jobText: string) =>
   `Resume:\n"""\n${resumeText}\n"""\n\nResume summary: ${JSON.stringify(profile)}\n\nJob title: ${jobTitle || 'unknown'}\nJob post:\n"""\n${jobText}\n"""`;

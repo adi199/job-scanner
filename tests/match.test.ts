@@ -34,6 +34,8 @@ describe('matchJob', () => {
           { text: 'GraphQL', importance: 'nice' },
           { text: 'Kubernetes', importance: 'nice' },
         ],
+        requiredYears: '7',
+        noSponsorship: 'yes',
       },
       judge: () => ({
         judgements: [
@@ -48,7 +50,8 @@ describe('matchJob', () => {
     expect(calls).toEqual(['requirements', 'judge']);
     expect(result.requirements.map((r) => r.verdict)).toEqual(['met', 'met', 'missing', 'missing']);
     expect(result.requirements[2]!.downgraded).toBe(true);
-    expect(result.score).toBe(67); // 4 of 6
+    expect(result.baseScore).toBe(67); // 4 of 6
+    expect(result).toMatchObject({ requiredYears: 7, yearsPenalty: true, score: 34, noSponsorship: true }); // halved
   });
 
   it('judges in batches of 8 and maps answers back by number', async () => {
@@ -84,5 +87,7 @@ describe('matchJobOneCall', () => {
     const r = await matchJobOneCall(ai, { resumeText, profile, jobTitle: '', jobText: '' });
     expect(r.requirements.map((x) => x.verdict)).toEqual(['met', 'missing', 'partial']);
     expect(r.score).toBe(50); // (2 + 0 + 0.5) / 5
+    // Facts left out of the answer default to no penalty and no label.
+    expect(r).toMatchObject({ requiredYears: null, yearsPenalty: false, noSponsorship: false });
   });
 });

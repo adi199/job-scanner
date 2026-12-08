@@ -97,7 +97,18 @@ async function scan(): Promise<ScanResponse> {
   // Already scored this job with this resume (and model/rules)? Return it without reading the page or calling the AI.
   const key = scoreKey(resume.fingerprint, jobId, aiVersion());
   const remembered = await getRememberedScore(key);
-  if (remembered) return { ok: true, score: remembered.score, title: remembered.title, cached: true };
+  if (remembered) {
+    return {
+      ok: true,
+      score: remembered.score,
+      title: remembered.title,
+      cached: true,
+      baseScore: remembered.baseScore ?? remembered.score,
+      requiredYears: remembered.requiredYears ?? null,
+      yearsPenalty: remembered.yearsPenalty ?? false,
+      noSponsorship: remembered.noSponsorship ?? false,
+    };
+  }
 
   // activeTab grants access to this tab only, and only because the popup was opened on it.
   const [injection] = await browser.scripting.executeScript({
@@ -116,6 +127,17 @@ async function scan(): Promise<ScanResponse> {
   const result = await scoreJob(ai, { resumeText: resume.text, profile, jobTitle: job.title, jobText: job.text });
   console.info(`Scored "${job.title}" ${result.score}% in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 
-  await rememberScore(key, { score: result.score, title: job.title, at: Date.now() });
-  return { ok: true, score: result.score, title: job.title, cached: false, requirements: result.requirements };
+  const { score, baseScore, requiredYears, yearsPenalty, noSponsorship } = result;
+  await rememberScore(key, { score, title: job.title, at: Date.now(), baseScore, requiredYears, yearsPenalty, noSponsorship });
+  return {
+    ok: true,
+    score,
+    title: job.title,
+    cached: false,
+    baseScore,
+    requiredYears,
+    yearsPenalty,
+    noSponsorship,
+    requirements: result.requirements,
+  };
 }
