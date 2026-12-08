@@ -12,7 +12,7 @@ import {
   requirementsPrompt,
 } from '../ai/prompts';
 import { combinedSchema, judgementsSchema, requirementsSchema, resumeProfileSchema, type ResumeProfile } from '../ai/schemas';
-import { calculateScore, checkProof, normalizeForProof, type JudgedRequirement, type Requirement } from '../scoring';
+import { checkProof, finalScore, normalizeForProof, type FinalScore, type JobFacts, type JudgedRequirement, type Requirement } from '../scoring';
 
 /** One structured AI call. The real one goes to the Vercel AI Gateway; tests pass a fake. */
 export type GenerateObject = <S extends z.ZodType>(args: { schema: S; system: string; prompt: string }) => Promise<z.infer<S>>;
@@ -21,8 +21,12 @@ export async function buildProfile(ai: GenerateObject, resumeText: string): Prom
   return ai({ schema: resumeProfileSchema, system: PROFILE_SYSTEM, prompt: profilePrompt(resumeText) });
 }
 
-export async function listRequirements(ai: GenerateObject, jobTitle: string, jobText: string): Promise<Requirement[]> {
-  const { requirements } = await ai({
+export async function listRequirements(
+  ai: GenerateObject,
+  jobTitle: string,
+  jobText: string,
+): Promise<JobFacts & { requirements: Requirement[] }> {
+  const { requirements, requiredYears, noSponsorship } = await ai({
     schema: requirementsSchema,
     system: REQUIREMENTS_SYSTEM(AI_CONFIG.maxRequirements),
     prompt: requirementsPrompt(jobTitle, jobText),
@@ -37,7 +41,7 @@ export async function listRequirements(ai: GenerateObject, jobTitle: string, job
     out.push({ text: r.text.trim(), importance: r.importance });
     if (out.length >= AI_CONFIG.maxRequirements) break;
   }
-  return out;
+  return { requirements: out, requiredYears, noSponsorship };
 }
 
 export async function judgeRequirements(
@@ -63,8 +67,7 @@ export async function judgeRequirements(
   return judged;
 }
 
-export interface MatchResult {
-  score: number;
+export interface MatchResult extends FinalScore {
   requirements: JudgedRequirement[];
 }
 
@@ -74,10 +77,10 @@ export async function matchJob(
   onProgress?: (step: 'requirements' | 'judging') => void,
 ): Promise<MatchResult> {
   onProgress?.('requirements');
-  const requirements = await listRequirements(ai, input.jobTitle, input.jobText);
+  const { requirements, ...facts } = await listRequirements(ai, input.jobTitle, input.jobText);
   onProgress?.('judging');
   const judged = await judgeRequirements(ai, input.resumeText, input.profile, requirements);
-  return { score: calculateScore(judged), requirements: judged };
+  return { ...finalScore(judged, facts), requirements: judged };
 }
 
 /** One-call mode: the AI lists and judges the requirements in a single answer. */
@@ -85,7 +88,7 @@ export async function matchJobOneCall(
   ai: GenerateObject,
   input: { resumeText: string; profile: ResumeProfile; jobTitle: string; jobText: string },
 ): Promise<MatchResult> {
-  const { requirements } = await ai({
+  const { requirements, requiredYears, noSponsorship } = await ai({
     schema: combinedSchema,
     system: COMBINED_SYSTEM(AI_CONFIG.maxRequirements),
     prompt: combinedPrompt(input.resumeText, input.profile, input.jobTitle, input.jobText),
@@ -99,7 +102,7 @@ export async function matchJobOneCall(
     judged.push(checkProof({ text: r.text.trim(), importance: r.importance }, { verdict: r.verdict, quote: r.quote }, input.resumeText));
     if (judged.length >= AI_CONFIG.maxRequirements) break;
   }
-  return { score: calculateScore(judged), requirements: judged };
+  return { ...finalScore(judged, { requiredYears, noSponsorship }), requirements: judged };
 }
 
 /** Scores a job with the pipeline chosen in AI_CONFIG.scanMode. */

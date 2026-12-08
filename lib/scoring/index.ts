@@ -1,4 +1,5 @@
 // Plain code: turns the AI's judgements into the %. The AI never produces the score itself.
+import { SCORING_CONFIG } from '../../config';
 
 export type Importance = 'must' | 'nice';
 export type Verdict = 'met' | 'partial' | 'missing';
@@ -55,6 +56,35 @@ export function calculateScore(judged: Pick<JudgedRequirement, 'verdict' | 'impo
     max += WEIGHT[r.importance];
   }
   return max === 0 ? 0 : Math.round((earned / max) * 100);
+}
+
+/** What the AI says about the job post itself. */
+export interface JobFacts {
+  /** Most years of experience a must-have asks for; null if none. */
+  requiredYears: number | null;
+  /** The post rules out visa sponsorship or needs US citizenship / a green card. */
+  noSponsorship: boolean;
+}
+
+export interface FinalScore extends JobFacts {
+  /** The % shown: the requirement score, halved when the job asks for too many years. */
+  score: number;
+  /** The requirement score before any penalty. */
+  baseScore: number;
+  yearsPenalty: boolean;
+}
+
+/** Requirement score, then the years penalty; the no-sponsorship label is passed through. */
+export function finalScore(judged: Pick<JudgedRequirement, 'verdict' | 'importance'>[], facts: JobFacts): FinalScore {
+  const baseScore = calculateScore(judged);
+  const yearsPenalty = facts.requiredYears !== null && facts.requiredYears > SCORING_CONFIG.maxYearsBeforePenalty;
+  return {
+    score: yearsPenalty ? Math.round(baseScore * SCORING_CONFIG.yearsPenaltyFactor) : baseScore,
+    baseScore,
+    requiredYears: facts.requiredYears,
+    yearsPenalty,
+    noSponsorship: facts.noSponsorship,
+  };
 }
 
 /** Green at 70% and above, amber at 45–69%, red below 45%. */

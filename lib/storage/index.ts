@@ -16,6 +16,11 @@ export interface RememberedScore {
   score: number;
   title: string;
   at: number;
+  /** Score before the years penalty, and the years asked for. */
+  baseScore?: number;
+  requiredYears?: number | null;
+  yearsPenalty?: boolean;
+  noSponsorship?: boolean;
 }
 
 const RESUME_KEY = 'resume';

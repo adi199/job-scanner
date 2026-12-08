@@ -168,6 +168,12 @@ export function App() {
               <div className="center">
                 <ScoreRing score={res.score} />
                 <p className="job-title score-title" title={res.title}>{res.title || 'Untitled job'}</p>
+                {res.noSponsorship && <span className="tag warn">No sponsorship</span>}
+                {res.yearsPenalty && (
+                  <p className="muted small" title={`${res.baseScore}% before the cut`}>
+                    Halved: asks for {res.requiredYears}+ years
+                  </p>
+                )}
               </div>
             )}
           </>

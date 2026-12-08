@@ -16,6 +16,22 @@ const looseNumber = z.preprocess((v) => {
 
 const list = <T extends z.ZodType>(item: T) => z.array(item).default([]);
 
+/** A boolean that also accepts "true" / "yes"; anything else becomes false. */
+const looseBoolean = z.preprocess(
+  (v) => (typeof v === 'string' ? ['true', 'yes'].includes(v.trim().toLowerCase()) : v),
+  z.boolean(),
+);
+
+/** Facts about the job post itself, asked for alongside the requirements. */
+const jobFacts = {
+  requiredYears: looseNumber
+    .default(null)
+    .describe('Most years of experience any must-have requirement asks for (e.g. 7 for "7+ years"); null if none'),
+  noSponsorship: looseBoolean
+    .default(false)
+    .describe('true if the post says it will not sponsor visas, or requires US citizenship, a green card or permanent residency'),
+};
+
 export const resumeProfileSchema = z.object({
   skills: list(z.string()).describe('Technical and domain skills, as written in the resume'),
   tools: list(z.string()).describe('Tools, frameworks, platforms, languages'),
@@ -41,6 +57,7 @@ export const requirementsSchema = z.object({
       importance: looseEnum(['must', 'nice']).describe('must = required; nice = preferred / bonus / plus'),
     }),
   ),
+  ...jobFacts,
 });
 
 export const judgementsSchema = z.object({
@@ -63,4 +80,5 @@ export const combinedSchema = z.object({
       quote: z.string().default('').describe('Exact words copied from the resume that prove it; empty string when missing'),
     }),
   ),
+  ...jobFacts,
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateScore, checkProof, normalizeForProof, scoreBand, type Importance, type Verdict } from '../lib/scoring';
+import { calculateScore, checkProof, finalScore, normalizeForProof, scoreBand, type Importance, type Verdict } from '../lib/scoring';
 
 const r = (verdict: Verdict, importance: Importance) => ({ verdict, importance });
 
@@ -78,5 +78,23 @@ describe('checkProof pieces', () => {
   });
   it('still rejects a list with an invented item', () => {
     expect(checkProof(req, { verdict: 'met', quote: 'Jest, Playwright' }, resume).verdict).toBe('missing');
+  });
+});
+
+describe('finalScore', () => {
+  const judged = [r('met', 'must'), r('missing', 'must')]; // 50%
+  const facts = (requiredYears: number | null, noSponsorship = false) => ({ requiredYears, noSponsorship });
+
+  it('halves the score when the job asks for more than 5 years', () => {
+    expect(finalScore(judged, facts(6))).toMatchObject({ score: 25, baseScore: 50, requiredYears: 6, yearsPenalty: true });
+  });
+
+  it('leaves 5 years or fewer, and no years, alone', () => {
+    expect(finalScore(judged, facts(5))).toMatchObject({ score: 50, yearsPenalty: false });
+    expect(finalScore(judged, facts(null))).toMatchObject({ score: 50, yearsPenalty: false });
+  });
+
+  it('passes the no-sponsorship label through without touching the score', () => {
+    expect(finalScore(judged, facts(null, true))).toMatchObject({ score: 50, noSponsorship: true });
   });
 });

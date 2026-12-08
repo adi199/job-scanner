@@ -127,6 +127,11 @@ body { margin: 0; }
 .ring-svg.amber .ring-value { stroke: #d97706; }
 .ring-svg.red .ring-value { stroke: #dc2626; }
 .score-title { margin-top: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag {
+  display: inline-block; margin-top: 2px; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+}
+.tag.warn { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
 
 .top-row { display: flex; align-items: center; gap: 8px; min-height: 36px; }

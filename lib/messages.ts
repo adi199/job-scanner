@@ -28,6 +28,13 @@ export type ScanResponse =
       score: number;
       title: string;
       cached: boolean;
+      /** Score before the years penalty. */
+      baseScore: number;
+      requiredYears: number | null;
+      /** True when a must-have asks for more years than SCORING_CONFIG allows; the score was cut. */
+      yearsPenalty: boolean;
+      /** True when the post rules out visa sponsorship or needs US citizenship / a green card. */
+      noSponsorship: boolean;
       /** For checking the judgement while tuning; not shown in the MVP popup. */
       requirements?: JudgedRequirement[];
     }
